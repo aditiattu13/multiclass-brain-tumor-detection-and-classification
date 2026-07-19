@@ -1,0 +1,14 @@
+Test Accuracy : 57.50%
+Precision     : 62.19%
+Recall        : 57.50%
+F1-Score      : 52.51%
+
+              precision    recall  f1-score   support
+
+      BENIGN       0.58      0.78      0.67       115
+   MALIGNANT       0.75      0.15      0.25       100
+      NORMAL       0.54      0.75      0.63       105
+
+    accuracy                           0.57       320
+   macro avg       0.63      0.56      0.52       320
+weighted avg       0.62      0.57      0.53       320

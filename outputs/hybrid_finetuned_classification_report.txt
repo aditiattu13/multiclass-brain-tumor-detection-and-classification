@@ -1,0 +1,24 @@
+================================================================================
+HYBRID 4-CLASS MODEL - CLASSIFICATION REPORT
+================================================================================
+
+Metrics Explanation:
+  - Precision: Of all predicted positive, how many were correct
+  - Recall: Of all actual positive, how many were found
+  - F1-Score: Harmonic mean of precision and recall
+  - Support: Number of samples in true label
+
+================================================================================
+
+              precision    recall  f1-score   support
+
+      glioma     0.9668    0.7275    0.8302       400
+  meningioma     0.8543    0.8650    0.8596       400
+   pituitary     0.9214    0.9675    0.9439       400
+     notumor     0.8439    1.0000    0.9153       400
+
+    accuracy                         0.8900      1600
+   macro avg     0.8966    0.8900    0.8873      1600
+weighted avg     0.8966    0.8900    0.8873      1600
+
+================================================================================

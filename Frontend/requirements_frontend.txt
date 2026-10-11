@@ -1,0 +1,3 @@
+Flask>=3.0,<4.0
+# TensorFlow, NumPy, OpenCV, Pillow are already used by the model project.
+# Keep the TensorFlow version compatible with the saved .keras model.

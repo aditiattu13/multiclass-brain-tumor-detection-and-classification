@@ -1,0 +1,261 @@
+```html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ff">
+  <title>MRIVista | Brain MRI Analysis</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/script.js" defer></script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="MRIVista home">
+        <span class="brand-mark">M</span>
+        <span>
+          <strong>MRIVista</strong>
+          <small>BRAIN MRI ANALYSIS</small>
+        </span>
+      </a>
+
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-link active" href="#analysis">
+        <span class="nav-icon">◈</span> MRI Analysis
+      </a>
+      <a class="nav-link" href="#resultsSection">
+        <span class="nav-icon">▤</span> Results
+      </a>
+
+      <div class="sidebar-bottom">
+        <div class="shield">✳</div>
+        <strong>Research workspace</strong>
+        <p>For academic demonstration only. This tool does not provide medical diagnoses.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <b>MRI Analysis</b></div>
+        <div class="api-status">
+          <span id="apiDot" class="status-dot"></span>
+          <span id="apiStatus">Checking API connection…</span>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow-line"></span>
+            BRAIN MRI IMAGE ANALYSIS
+          </div>
+
+          <h1>See your scan.<br><span>Understand the result.</span></h1>
+
+          <p>
+            Upload a brain MRI image to explore its predicted category,
+            confidence score and classification results.
+          </p>
+
+          <a class="hero-link" href="#analysis">
+            Start an analysis <span>↗</span>
+          </a>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="brain-symbol">✳</div>
+          <div class="art-chip chip-top">
+            <span class="chip-dot"></span> MRI ANALYSIS
+          </div>
+          <div class="art-chip chip-bottom">4 CATEGORIES</div>
+        </div>
+      </section>
+
+      <section class="stat-grid" aria-label="Workspace information">
+        <article class="stat-card">
+          <div class="stat-icon blue-icon">↑</div>
+          <div>
+            <small>IMAGE INPUT</small>
+            <strong>MRI Scan</strong>
+            <span>JPG, JPEG or PNG</span>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon violet-icon">◉</div>
+          <div>
+            <small>CLASS CATEGORIES</small>
+            <strong>04 Classes</strong>
+            <span>Classification results</span>
+          </div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon teal-icon">✓</div>
+          <div>
+            <small>API CONNECTION</small>
+            <strong id="modelStatus">Checking…</strong>
+            <span id="modelSubstatus">Local prediction service</span>
+          </div>
+        </article>
+      </section>
+
+      <section id="analysis" class="workspace-grid">
+        <article class="surface upload-surface">
+          <div class="section-heading">
+            <div>
+              <div class="step-label">01 / INPUT</div>
+              <h2>Upload MRI scan</h2>
+              <p>Choose a brain MRI image to begin your analysis.</p>
+            </div>
+            <span class="number-pill">01</span>
+          </div>
+
+          <form id="uploadForm">
+            <label class="dropzone" id="dropzone" for="imageInput">
+              <input
+                id="imageInput"
+                name="image"
+                type="file"
+                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                hidden
+              >
+
+              <div class="upload-symbol">↑</div>
+              <strong>Drag and drop your image</strong>
+              <span>or <em>browse files</em> from your computer</span>
+              <small>JPG, JPEG or PNG · Max 10 MB</small>
+            </label>
+
+            <div id="fileDetails" class="file-details hidden">
+              <span class="file-badge">IMG</span>
+              <div class="file-copy">
+                <strong id="fileName">scan.jpg</strong>
+                <small id="fileSize">0 KB</small>
+              </div>
+              <button
+                id="removeFile"
+                class="icon-button"
+                type="button"
+                aria-label="Remove selected file"
+              >×</button>
+            </div>
+
+            <button
+              id="analyzeButton"
+              class="primary-button"
+              type="submit"
+              disabled
+            >
+              <span>Analyze image</span>
+              <span class="button-arrow">→</span>
+            </button>
+
+            <p class="privacy-note">
+              <span>▣</span>
+              Your image is processed by your local prediction service.
+            </p>
+          </form>
+        </article>
+
+        <article class="surface preview-surface">
+          <div class="section-heading">
+            <div>
+              <div class="step-label">02 / PREVIEW</div>
+              <h2>Scan preview</h2>
+              <p>Check your selected image before analysis.</p>
+            </div>
+            <span class="preview-tag">IMAGE PREVIEW</span>
+          </div>
+
+          <div id="previewEmpty" class="preview-empty">
+            <div class="scan-frame">
+              <span class="scan-corner tl"></span>
+              <span class="scan-corner tr"></span>
+              <span class="scan-corner bl"></span>
+              <span class="scan-corner br"></span>
+              <div class="scan-placeholder">✳</div>
+            </div>
+            <strong>Your scan will appear here</strong>
+            <span>Choose an MRI image to get started.</span>
+          </div>
+
+          <img
+            id="imagePreview"
+            class="image-preview hidden"
+            alt="Selected MRI preview"
+          >
+
+          <div id="previewFilename" class="preview-filename hidden"></div>
+        </article>
+      </section>
+
+      <section id="resultsSection" class="results-section hidden">
+        <div class="results-heading">
+          <div>
+            <div class="step-label">03 / RESULTS</div>
+            <h2>Analysis results</h2>
+            <p>Review the prediction and the scores returned by the service.</p>
+          </div>
+          <span class="result-ready"><span></span> Analysis complete</span>
+        </div>
+
+        <div class="results-grid">
+          <article class="result-card">
+            <div class="result-card-label">PREDICTED CATEGORY</div>
+            <div class="result-badge">✳</div>
+            <h3 id="predictionName">Waiting for result</h3>
+
+            <div class="confidence-line">
+              <strong id="confidenceValue">0.00%</strong>
+              <span>confidence score</span>
+            </div>
+
+            <div class="confidence-track">
+              <span id="confidenceBar"></span>
+            </div>
+
+            <p id="resultFilename" class="result-filename"></p>
+          </article>
+
+          <article class="surface probability-card">
+            <div class="section-heading compact">
+              <div>
+                <h2>Class score breakdown</h2>
+                <p>Compare the scores for all categories.</p>
+              </div>
+            </div>
+            <div id="probabilityList" class="probability-list"></div>
+          </article>
+        </div>
+
+        <div class="medical-notice">
+          <span>ⓘ</span>
+          <p>
+            <strong>Research use only.</strong>
+            This prototype is not a medical diagnostic tool. Predictions
+            can be incorrect and must not be used to make health decisions.
+          </p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>MRIVISTA</span>
+        <span>Brain MRI classification · Academic prototype</span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
+```

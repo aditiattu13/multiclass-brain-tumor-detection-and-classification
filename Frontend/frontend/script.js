@@ -329,6 +329,112 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         displayProbabilities(data.probabilities);
+        displayGradCAM(data);
+
+        // Display Grad-CAM visualizations returned by the API
+        function displayGradCAM(data) {
+          let section = document.getElementById("gradcamSection");
+
+          // Create the section if it is not already in index.html
+          if (!section) {
+            section = document.createElement("section");
+            section.id = "gradcamSection";
+            section.className = "gradcam-section";
+            section.innerHTML = `
+      <h2>AI Attention Visualization</h2>
+      <p class="gradcam-description">
+        Highlighted regions indicate image areas emphasized by the model.
+        These visualizations are for research purposes only.
+      </p>
+      <div class="gradcam-grid">
+        <div class="gradcam-card">
+          <h3>Grad-CAM Overlay</h3>
+          <img id="gradcamImage" alt="Grad-CAM heatmap overlay">
+          <p id="gradcamMessage"></p>
+        </div>
+        <div class="gradcam-card">
+          <h3>Classification Stage Overlay</h3>
+          <img id="stageOverlayImage" alt="Classification stage attention overlay">
+          <p id="stageOverlayMessage"></p>
+        </div>
+      </div>
+    `;
+
+            const results = document.getElementById("resultsSection");
+            if (results) results.appendChild(section);
+          }
+
+          function setOverlay(imageId, messageId, imageData) {
+            const image = document.getElementById(imageId);
+            const message = document.getElementById(messageId);
+            if (!image || !message) return;
+
+            if (imageData) {
+              // Support either a complete data URL or plain Base64
+              image.src = imageData.startsWith("data:")
+                ? imageData
+                : `data:image/png;base64,${imageData}`;
+              image.classList.remove("hidden");
+              message.textContent = "";
+            } else {
+              image.removeAttribute("src");
+              image.classList.add("hidden");
+              message.textContent =
+                "Visualization is unavailable for this prediction.";
+            }
+          }
+
+          setOverlay(
+            "gradcamImage",
+            "gradcamMessage",
+            data.gradcam_overlay
+          );
+
+          setOverlay(
+            "stageOverlayImage",
+            "stageOverlayMessage",
+            data.stage_overlay
+          );
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         if (resultsSection) {
           resultsSection.classList.remove("hidden");
@@ -351,3 +457,137 @@ document.addEventListener("DOMContentLoaded", () => {
 
   checkApiHealth();
 });
+
+  // Reusable zoom viewer for MRI preview and Grad-CAM images
+  const zoomModal = document.getElementById("imageZoomModal");
+  const zoomViewport = document.getElementById("zoomViewport");
+  const zoomedImage = document.getElementById("zoomedImage");
+  const zoomTitle = document.getElementById("zoomImageTitle");
+
+  let zoomLevel = 1;
+  let panX = 0;
+  let panY = 0;
+  let isPanning = false;
+  let startX = 0;
+  let startY = 0;
+
+  function updateZoom() {
+    if (zoomedImage) {
+      zoomedImage.style.transform =
+        `translate(${panX}px, ${panY}px) scale(${zoomLevel})`;
+    }
+  }
+
+  function resetZoom() {
+    zoomLevel = 1;
+    panX = 0;
+    panY = 0;
+    updateZoom();
+  }
+
+  function openZoomViewer(src, title) {
+    if (!zoomModal || !zoomedImage || !src) return;
+
+    zoomedImage.src = src;
+    zoomTitle.textContent = title || "MRI Image Viewer";
+    resetZoom();
+    zoomModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeZoomViewer() {
+    if (!zoomModal) return;
+
+    zoomModal.classList.add("hidden");
+    document.body.style.overflow = "";
+    if (zoomedImage) zoomedImage.removeAttribute("src");
+    resetZoom();
+  }
+
+  // Click the original MRI preview
+  if (imagePreview) {
+    imagePreview.addEventListener("click", () => {
+      if (imagePreview.src) {
+        openZoomViewer(imagePreview.src, "Original MRI Preview");
+      }
+    });
+  }
+
+  // Click either Grad-CAM image
+  document.addEventListener("click", event => {
+    const img = event.target.closest("#gradcamImage, #stageOverlayImage");
+    if (img && img.src && !img.classList.contains("hidden")) {
+      openZoomViewer(
+        img.src,
+        img.id === "gradcamImage"
+          ? "Grad-CAM Overlay"
+          : "Classification Stage Overlay"
+      );
+    }
+  });
+
+  document.getElementById("zoomInButton")?.addEventListener("click", () => {
+    zoomLevel = Math.min(zoomLevel + 0.25, 5);
+    updateZoom();
+  });
+
+  document.getElementById("zoomOutButton")?.addEventListener("click", () => {
+    zoomLevel = Math.max(zoomLevel - 0.25, 1);
+    if (zoomLevel === 1) {
+      panX = 0;
+      panY = 0;
+    }
+    updateZoom();
+  });
+
+  document.getElementById("zoomResetButton")?.addEventListener("click", resetZoom);
+  document.getElementById("zoomCloseButton")?.addEventListener("click", closeZoomViewer);
+
+  // Mouse wheel zoom
+  zoomViewport?.addEventListener("wheel", event => {
+    event.preventDefault();
+    zoomLevel = Math.max(
+      1,
+      Math.min(5, zoomLevel + (event.deltaY < 0 ? 0.2 : -0.2))
+    );
+    if (zoomLevel === 1) {
+      panX = 0;
+      panY = 0;
+    }
+    updateZoom();
+  }, { passive: false });
+
+  // Drag to pan when zoomed in
+  zoomViewport?.addEventListener("pointerdown", event => {
+    if (zoomLevel <= 1) return;
+
+    isPanning = true;
+    startX = event.clientX - panX;
+    startY = event.clientY - panY;
+    zoomViewport.classList.add("dragging");
+    zoomViewport.setPointerCapture(event.pointerId);
+  });
+
+  zoomViewport?.addEventListener("pointermove", event => {
+    if (!isPanning) return;
+
+    panX = event.clientX - startX;
+    panY = event.clientY - startY;
+    updateZoom();
+  });
+
+  function stopPanning() {
+    isPanning = false;
+    zoomViewport?.classList.remove("dragging");
+  }
+
+  zoomViewport?.addEventListener("pointerup", stopPanning);
+  zoomViewport?.addEventListener("pointercancel", stopPanning);
+
+  // Close with Escape
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && zoomModal &&
+        !zoomModal.classList.contains("hidden")) {
+      closeZoomViewer();
+    }
+  });

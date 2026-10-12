@@ -152,7 +152,7 @@ def predict():
             temp_path = Path(temp.name)
 
         # Run the friend's hierarchical predictor and thresholds.
-        result = predictor.predict(str(temp_path), as_base64=False)
+        result = predictor.predict(str(temp_path), as_base64=True)
 
         label = str(result["label"]).upper()
 
@@ -198,6 +198,9 @@ def predict():
 
         return jsonify({
             "prediction": label,
+            "original_image": result.get("original"),
+            "gradcam_overlay": result.get("overlay"),
+            "stage_overlay": result.get("stage_overlay"),
             "confidence": round(confidence, 2),
             "probabilities": [
                 {

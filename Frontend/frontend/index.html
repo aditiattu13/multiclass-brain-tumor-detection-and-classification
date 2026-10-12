@@ -1,4 +1,4 @@
-```html
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -256,6 +256,20 @@
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  
+<!-- Image zoom viewer -->
+<div id="imageZoomModal" class="image-zoom-modal hidden">
+  <div class="image-zoom-toolbar">
+    <span id="zoomImageTitle">MRI Image Viewer</span>
+    <button type="button" id="zoomOutButton" title="Zoom out">−</button>
+    <button type="button" id="zoomResetButton" title="Reset zoom">Reset</button>
+    <button type="button" id="zoomInButton" title="Zoom in">+</button>
+    <button type="button" id="zoomCloseButton" title="Close viewer">×</button>
+  </div>
+  <div id="zoomViewport" class="image-zoom-viewport">
+    <img id="zoomedImage" alt="Zoomed MRI image">
+  </div>
+</div>
+
 </body>
 </html>
-```

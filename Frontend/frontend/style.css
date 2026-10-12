@@ -1,4 +1,4 @@
-```css
+
 * {
   box-sizing: border-box;
 }
@@ -1104,4 +1104,147 @@ h1 span {
     transition: none !important;
   }
 }
-```
+/* Grad-CAM visualization section */
+.gradcam-section {
+  margin-top: 28px;
+  width: 100%;
+}
+
+.gradcam-section h2 {
+  margin-bottom: 8px;
+}
+
+.gradcam-description {
+  margin-bottom: 18px;
+  color: var(--text-secondary, #9ca3af);
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+.gradcam-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.gradcam-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-color, #293548);
+  border-radius: 14px;
+  background: var(--card-bg, #111827);
+}
+
+.gradcam-card h3 {
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.gradcam-card img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #080d16;
+}
+
+.gradcam-card p {
+  font-size: 12px;
+  color: var(--text-secondary, #9ca3af);
+  line-height: 1.5;
+}
+
+@media (max-width: 650px) {
+  .gradcam-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Click-to-zoom image viewer */
+.image-zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  background: rgba(7, 10, 20, 0.96);
+  color: #fff;
+}
+
+.image-zoom-modal.hidden {
+  display: none !important;
+}
+
+.image-zoom-toolbar {
+  min-height: 64px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+#zoomImageTitle {
+  margin-right: auto;
+  font-weight: 600;
+}
+
+.image-zoom-toolbar button {
+  min-width: 40px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid #51417d;
+  border-radius: 8px;
+  background: #241b3b;
+  color: #fff;
+  cursor: pointer;
+}
+
+.image-zoom-toolbar button:hover {
+  background: #704bd1;
+}
+
+.image-zoom-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.image-zoom-viewport.dragging {
+  cursor: grabbing;
+}
+
+#zoomedImage {
+  max-width: 90%;
+  max-height: 88%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+#imagePreview,
+.gradcam-card img {
+  cursor: zoom-in;
+}
+
+@media (max-width: 600px) {
+  .image-zoom-toolbar {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  #zoomImageTitle {
+    font-size: 12px;
+  }
+}
